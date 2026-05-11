@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Office Toolkit - 免费办公工具</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg: #0a0e17;
+      --bg2: #111827;
+      --bg3: #1a2234;
+      --card: rgba(17, 24, 39, 0.7);
+      --input: rgba(10, 14, 23, 0.6);
+      --bdr: rgba(55, 65, 81, 0.5);
+      --bdr-f: rgba(6, 182, 212, 0.5);
+      --t1: #f1f5f9;
+      --t2: #94a3b8;
+      --t3: #64748b;
+      --a1: #06b6d4;
+      --a2: #3b82f6;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --amber: #f59e0b;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--t1);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    
+    .app {
+      display: flex;
+      height: 100vh;
+    }
+    
+    /* Sidebar */
+    .sb {
+      width: 260px;
+      background: linear-gradient(180deg, rgba(10, 14, 23, 0.95), rgba(17, 24, 39, 0.95));
+      backdrop-filter: blur(24px);
+      border-right: 1px solid var(--bdr);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+    
+    .sb-hd {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.3);
+    }
+    
+    .sb-logo {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--a1), var(--a2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .sb-sub {
+      font-size: 11px;
+      color: var(--t3);
+      margin-top: 3px;
+      letter-spacing: 0.5px;
+    }
+    
+    .sb-nav {
+      padding: 12px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    
+    /* Category */
+    .cat {
+      margin-bottom: 4px;
+    }
+    
+    .cat-hd {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: 0;
+      color: var(--t2);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+      letter-spacing: 0.3px;
+    }
+    
+    .cat-hd:hover {
+      background: rgba(30, 41, 59, 0.4);
+      color: var(--t1);
+    }
+    
+    .cat-hd.open {
+      color: var(--t1);
+    }
+    
+    .cat-hd svg.arrow {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.25s;
+      flex-shrink: 0;
+      color: var(--t3);
+    }
+    
+    .cat-hd.open svg.arrow {
+      transform: rotate(90deg);
+      color: var(--a1);
+    }
+    
+    .cat-hd svg.icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    
+    .cat-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    
+    .cat-body.open {
+      max-height: 500px;
+    }
+    
+    /* Nav item */
+    .ni {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px 9px 42px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: 0;
+      color: var(--t3);
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+      position: relative;
+    }
+    
+    .ni:hover {
+      background: rgba(30, 41, 59, 0.4);
+      color: var(--t2);
+    }
+    
+    .ni.on {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(59, 130, 246, 0.08));
+      border-color: rgba(6, 182, 212, 0.2);
+      color: #67e8f9;
+    }
+    
+    .ni::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--t3);
+      flex-shrink: 0;
+      transition: 0.2s;
+    }
+    
+    .ni.on::before {
+      background: var(--a1);
+      box-shadow: 0 0 6px rgba(6, 182, 212, 0.5);
+    }
+    
+    .ni:hover::before {
+      background: var(--t2);
+    }
+    
+    .new-tag {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      margin-left: auto;
+      letter-spacing: 0.5px;
+    }
+    
+    .sb-ft {
+      padding: 14px 20px;
+      border-top: 1px solid rgba(55, 65, 81, 0.3);
+      font-size: 11px;
+      color: var(--t3);
+    }
+    
+    /* Main */
+    .mn {
+      flex: 1;
+      overflow-y: auto;
+      padding: 36px 48px;
+    }
+    
+    .pg {
+      display: none;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    
+    .pg.on {
+      display: block;
+      animation: fi 0.3s ease;
+    }
+    
+    @keyframes fi {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Breadcrumb */
+    .bc {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--t3);
+      margin-bottom: 20px;
+    }
+    
+    .bc span {
+      color: var(--t2);
+    }
+    
+    .bc .sep {
+      color: var(--t3);
+      opacity: 0.5;
+    }
+    
+    .bc .cur {
+      color: var(--a1);
+    }
+    
+    .pt {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    .pd {
+      color: var(--t2);
+      font-size: 13px;
+      margin-bottom: 28px;
+    }
+    
+    /* Card */
+    .cd {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--bdr);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    
+    /* Form */
+    .fd {
+      margin-bottom: 20px;
+    }
+    
+    .lb {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--t2);
+      margin-bottom: 6px;
+    }
+    
+    .iw {
+      position: relative;
+    }
+    
+    .ipt {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--input);
+      border: 1px solid #374151;
+      border-radius: 10px;
+      color: var(--t1);
+      font-size: 13px;
+      font-family: inherit;
+      outline: 0;
+      transition: 0.2s;
+    }
+    
+    .ipt::placeholder {
+      color: var(--t3);
+    }
+    
+    .ipt:focus {
+      border-color: var(--bdr-f);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+    }
+    
+    .ir {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .ir .iw {
+      flex: 1;
+    }
+    
+    .bb {
+      padding: 12px 20px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      color: var(--t2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    
+    .bb:hover {
+      background: #374151;
+      color: var(--t1);
+    }
+    
+    .ht {
+      font-size: 11px;
+      color: var(--t3);
+      margin-top: 4px;
+    }
+    
+    .bp {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--a1), var(--a2));
+      border: 0;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.25s;
+      font-family: inherit;
+      margin-top: 28px;
+    }
+    
+    .bp:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+    
+    .bp:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      filter: none;
+    }
+    
+    /* Status */
+    .st {
+      margin-top: 20px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      animation: fi 0.3s ease;
+    }
+    
+    .st.ok {
+      background: rgba(34, 197, 94, 0.06);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      color: #86efac;
+    }
+    
+    .st.er {
+      background: rgba(239, 68, 68, 0.06);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+    
+    /* Progress */
+    .pw {
+      margin-top: 20px;
+      padding: 16px;
+      background: var(--input);
+      border-radius: 10px;
+      animation: fi 0.3s ease;
+    }
+    
+    .ph {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--t2);
+      margin-bottom: 6px;
+    }
+    
+    .pt2 {
+      width: 100%;
+      height: 5px;
+      background: #1f2937;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .pf {
+      height: 100%;
+      background: linear-gradient(90deg, var(--a1), var(--a2));
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+    
+    .pm {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--t3);
+      margin-top: 6px;
+    }
+    
+    /* Result */
+    .rb {
+      margin-top: 20px;
+      padding: 16px;
+      background: var(--input);
+      border-radius: 10px;
+      animation: fi 0.3s ease;
+    }
+    
+    .rb h4 {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--t2);
+      margin-bottom: 10px;
+    }
+    
+    .rta {
+      width: 100%;
+      min-height: 160px;
+      padding: 12px;
+      background: rgba(17, 24, 39, 0.6);
+      border: 1px solid #374151;
+      border-radius: 8px;
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.7;
+      resize: vertical;
+      font-family: inherit;
+      outline: 0;
+    }
+    
+    .rm {
+      font-size: 11px;
+      color: var(--t3);
+      margin-top: 8px;
+    }
+    
+    /* Mode Grid */
+    .mg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    
+    .mb {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--bdr);
+      background: rgba(17, 24, 39, 0.4);
+      color: var(--t1);
+      cursor: pointer;
+      text-align: left;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    
+    .mb:hover {
+      background: rgba(30, 41, 59, 0.5);
+    }
+    
+    .mb.on {
+      background: rgba(6, 182, 212, 0.06);
+      border-color: rgba(6, 182, 212, 0.2);
+    }
+    
+    .mbl {
+      font-size: 13px;
+      font-weight: 500;
+    }
+    
+    .mb.on .mbl {
+      color: #67e8f9;
+    }
+    
+    .mbd {
+      font-size: 11px;
+      color: var(--t3);
+      margin-top: 1px;
+    }
+    
+    /* Platform */
+    .pg2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 28px;
+    }
+    
+    .pc {
+      padding: 16px;
+      background: rgba(17, 24, 39, 0.4);
+      border: 1px solid rgba(55, 65, 81, 0.3);
+      border-radius: 12px;
+    }
+    
+    .pc h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    
+    .pc p {
+      font-size: 11px;
+      color: var(--t3);
+    }
+    
+    select.ipt {
+      padding-left: 14px;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+    
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .slider-wrap input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 5px;
+      background: #1f2937;
+      border-radius: 3px;
+      outline: 0;
+    }
+    
+    .slider-wrap input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--a1);
+      cursor: pointer;
+      border: 2px solid var(--bg);
+    }
+    
+    .slider-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--a1);
+      min-width: 36px;
+      text-align: right;
+    }
+    
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    
+    .preset-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--bdr);
+      background: rgba(17, 24, 39, 0.4);
+      color: var(--t2);
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    
+    .preset-btn:hover {
+      background: rgba(30, 41, 59, 0.5);
+      color: var(--t1);
+    }
+    
+    .preset-btn.on {
+      background: rgba(6, 182, 212, 0.1);
+      border-color: rgba(6, 182, 212, 0.25);
+      color: #67e8f9;
+    }
+    
+    .size-cmp {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    
+    .size-item {
+      flex: 1;
+      padding: 12px;
+      background: rgba(17, 24, 39, 0.5);
+      border-radius: 8px;
+      text-align: center;
+    }
+    
+    .size-item .label {
+      font-size: 11px;
+      color: var(--t3);
+      margin-bottom: 4px;
+    }
+    
+    .size-item .val {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    
+    .size-item .val.before {
+      color: var(--t2);
+    }
+    
+    .size-item .val.after {
+      color: var(--ok);
+    }
+    
+    .size-item .unit {
+      font-size: 11px;
+      color: var(--t3);
+      margin-top: 2px;
+    }
+    
+    .arrow-icon {
+      display: flex;
+      align-items: center;
+      color: var(--a1);
+      font-size: 20px;
+    }
+    
+    .seg-list {
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    
+    .seg-item {
+      display: flex;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.15);
+      font-size: 12px;
+    }
+    
+    .seg-time {
+      color: var(--a1);
+      white-space: nowrap;
+      min-width: 100px;
+      font-family: monospace;
+    }
+    
+    .seg-text {
+      color: var(--t2);
+      line-height: 1.5;
+    }
+    
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(17, 24, 39, 0.5);
+      border: 1px solid var(--bdr);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--t2);
+    }
+    
+    .file-item .idx {
+      color: var(--a1);
+      font-weight: 600;
+      min-width: 24px;
+    }
+    
+    .file-item .path {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .file-item .del {
+      color: var(--err);
+      cursor: pointer;
+      background: 0;
+      border: 0;
+      font-size: 16px;
+      padding: 0 4px;
+      font-family: inherit;
+    }
+    
+    .file-item .del:hover {
+      opacity: 0.7;
+    }
+    
+    .color-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    
+    .color-row input[type=color] {
+      width: 40px;
+      height: 36px;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      background: var(--input);
+      cursor: pointer;
+      padding: 2px;
+    }
+    
+    .color-row .ipt {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sb">
+      <div class="sb-hd">
+        <div class="sb-logo">Office Toolkit</div>
+        <div class="sb-sub">FREE OFFICE TOOLS v2.0</div>
+      </div>
+      <nav class="sb-nav">
+        <!-- 视频工具 -->
+        <div class="cat">
+          <button class="cat-hd open" onclick="toggleCat(this)">
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <span>视频工具</span>
+          </button>
+          <div class="cat-body open">
+            <button class="ni on" data-p="video" onclick="showPage('video')">视频下载</button>
+            <button class="ni" data-p="subtitle" onclick="showPage('subtitle')">字幕提取</button>
+            <button class="ni" data-p="speech" onclick="showPage('speech')">语音转文字<span class="new-tag">NEW</span></button>
+            <button class="ni" data-p="frame" onclick="showPage('frame')">帧提取</button>
+          </div>
+        </div>
+        <!-- 图片工具 -->
+        <div class="cat">
+          <button class="cat-hd open" onclick="toggleCat(this)">
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>图片工具</span>
+          </button>
+          <div class="cat-body open">
+            <button class="ni" data-p="ocr" onclick="showPage('ocr')">OCR 识别</button>
+            <button class="ni" data-p="imgcrop" onclick="showPage('imgcrop')">图片裁剪<span class="new-tag">NEW</span></button>
+            <button class="ni" data-p="imgcompress" onclick="showPage('imgcompress')">图片压缩<span class="new-tag">NEW</span></button>
+            <button class="ni" data-p="imgconvert" onclick="showPage('imgconvert')">格式转换<span class="new-tag">NEW</span></button>
+            <button class="ni" data-p="imgresize" onclick="showPage('imgresize')">图片缩放<span class="new-tag">NEW</span></button>
+          </div>
+        </div>
+        <!-- PDF 工具 -->
+        <div class="cat">
+          <button class="cat-hd open" onclick="toggleCat(this)">
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>PDF 工具</span>
+          </button>
+          <div class="cat-body open">
+            <button class="ni" data-p="pdfmerge" onclick="showPage('pdfmerge')">合并拆分</button>
+            <button class="ni" data-p="pdftext" onclick="showPage('pdftext')">提取文本</button>
+            <button class="ni" data-p="pdfwatermark" onclick="showPage('pdfwatermark')">添加水印<span class="new-tag">NEW</span></button>
+            <button class="ni" data-p="pdfsign" onclick="showPage('pdfsign')">添加签名<span class="new-tag">NEW</span></button>
+            <button class="ni" data-p="pdfencrypt" onclick="showPage('pdfencrypt')">PDF 加密<span class="new-tag">NEW</span></button>
+            <button class="ni" data-p="pdfcompress" onclick="showPage('pdfcompress')">PDF 压缩<span class="new-tag">NEW</span></button>
+          </div>
+        </div>
+      </nav>
+      <div class="sb-ft">Office Toolkit v2.0 · 本地运行</div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mn">
+      <!-- 视频下载 -->
+      <div class="pg on" id="p-video">
+        <div class="bc"><span>视频工具</span><span class="sep">/</span><span class="cur">视频下载</span></div>
+        <h1 class="pt">视频下载</h1>
+        <p class="pd">支持 B站、抖音等平台的视频下载，输入链接即可下载到本地</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">视频链接</label><div class="iw"><input type="text" id="v-url" class="ipt" placeholder="粘贴 B站或抖音视频链接..."/></div></div>
+          <div class="fd"><label class="lb">保存位置</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="v-path" class="ipt" placeholder="默认保存到 Downloads 文件夹"/></div><button class="bb" onclick="pickDir('v-path')">浏览</button></div></div>
+          <button class="bp" id="v-btn" onclick="doDownload()">开始下载</button>
+          <div id="v-pw" class="pw" style="display:none"><div class="ph"><span>下载进度</span><span id="v-pct">0%</span></div><div class="pt2"><div class="pf" id="v-pf" style="width:0%"></div></div><div class="pm"><span id="v-st">准备中...</span><span id="v-spd"></span></div></div>
+          <div id="v-stat"></div>
+        </div>
+        <div class="pg2">
+          <div class="pc"><h4>Bilibili (B站)</h4><p>支持普通视频、番剧、电影等</p></div>
+          <div class="pc"><h4>抖音</h4><p>支持短视频、无水印下载</p></div>
+        </div>
+      </div>
+
+      <!-- 字幕提取 -->
+      <div class="pg" id="p-subtitle">
+        <div class="bc"><span>视频工具</span><span class="sep">/</span><span class="cur">字幕提取</span></div>
+        <h1 class="pt">字幕提取</h1>
+        <p class="pd">从视频中提取字幕，支持多种格式导出</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择视频文件</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="sub-file" class="ipt" placeholder="点击浏览选择视频文件..." readonly/></div><button class="bb" onclick="pickFile('sub-file', 'video')">浏览</button></div></div>
+          <div class="fd"><label class="lb">输出格式</label><select id="sub-fmt" class="ipt"><option value="srt">SRT (字幕文件)</option><option value="vtt">VTT (Web字幕)</option><option value="txt">TXT (纯文本)</option></select></div>
+          <div class="fd"><label class="lb">语言</label><select id="sub-lang" class="ipt"><option value="zh">中文</option><option value="en">English</option><option value="auto">自动检测</option></select></div>
+          <button class="bp" onclick="doExtractSubtitle()">提取字幕</button>
+          <div id="sub-stat"></div>
+        </div>
+      </div>
+
+      <!-- 语音转文字 -->
+      <div class="pg" id="p-speech">
+        <div class="bc"><span>视频工具</span><span class="sep">/</span><span class="cur">语音转文字</span></div>
+        <h1 class="pt">语音转文字</h1>
+        <p class="pd">将视频或音频中的语音转换为文字</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择文件</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="spk-file" class="ipt" placeholder="选择视频或音频文件..." readonly/></div><button class="bb" onclick="pickFile('spk-file', 'audio,video')">浏览</button></div></div>
+          <div class="fd"><label class="lb">识别语言</label><select id="spk-lang" class="ipt"><option value="zh">中文</option><option value="en">English</option><option value="ja">日语</option><option value="ko">韩语</option></select></div>
+          <button class="bp" onclick="doSpeechToText()">开始识别</button>
+          <div id="spk-stat"></div>
+          <div id="spk-result" style="display:none" class="rb"><h4>识别结果</h4><textarea id="spk-text" class="rta" readonly></textarea></div>
+        </div>
+      </div>
+
+      <!-- 帧提取 -->
+      <div class="pg" id="p-frame">
+        <div class="bc"><span>视频工具</span><span class="sep">/</span><span class="cur">帧提取</span></div>
+        <h1 class="pt">帧提取</h1>
+        <p class="pd">从视频中提取关键帧或按间隔提取图片</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择视频文件</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="frm-file" class="ipt" placeholder="选择视频文件..." readonly/></div><button class="bb" onclick="pickFile('frm-file', 'video')">浏览</button></div></div>
+          <div class="fd"><label class="lb">提取模式</label><div class="mg"><button class="mb on" onclick="setMode(this,'interval')"><div class="mbl">按时间间隔</div><div class="mbd">每隔几秒提取一帧</div></button><button class="mb" onclick="setMode(this,'keyframe')"><div class="mbl">关键帧提取</div><div class="mbd">自动识别场景变化</div></button></div></div>
+          <div class="fd" id="frm-interval"><label class="lb">时间间隔 (秒)</label><div class="slider-wrap"><input type="range" id="frm-sec" min="1" max="60" value="5" oninput="document.getElementById('frm-val').textContent=this.value+'s'"><span class="slider-val" id="frm-val">5s</span></div></div>
+          <div class="fd"><label class="lb">输出格式</label><select id="frm-fmt" class="ipt"><option value="jpg">JPG</option><option value="png">PNG</option></select></div>
+          <button class="bp" onclick="doExtractFrames()">开始提取</button>
+          <div id="frm-stat"></div>
+        </div>
+      </div>
+
+      <!-- OCR 识别 -->
+      <div class="pg" id="p-ocr">
+        <div class="bc"><span>图片工具</span><span class="sep">/</span><span class="cur">OCR 识别</span></div>
+        <h1 class="pt">OCR 识别</h1>
+        <p class="pd">识别图片中的文字，支持多语言和表格</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择图片</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="ocr-file" class="ipt" placeholder="选择图片文件..." readonly/></div><button class="bb" onclick="pickFile('ocr-file', 'image')">浏览</button></div></div>
+          <div class="fd"><label class="lb">识别语言</label><select id="ocr-lang" class="ipt"><option value="chi_sim+eng">中文 + English</option><option value="chi_sim">仅中文</option><option value="eng">仅 English</option><option value="jpn">日语</option><option value="kor">韩语</option></select></div>
+          <div class="fd"><label class="lb">识别模式</label><div class="mg"><button class="mb on" onclick="setMode(this,'text')"><div class="mbl">普通文本</div></button><button class="mb" onclick="setMode(this,'table')"><div class="mbl">表格识别</div></button></div></div>
+          <button class="bp" onclick="doOCR()">开始识别</button>
+          <div id="ocr-stat"></div>
+          <div id="ocr-result" style="display:none" class="rb"><h4>识别结果</h4><textarea id="ocr-text" class="rta" readonly></textarea></div>
+        </div>
+      </div>
+
+      <!-- 图片裁剪 -->
+      <div class="pg" id="p-imgcrop">
+        <div class="bc"><span>图片工具</span><span class="sep">/</span><span class="cur">图片裁剪</span></div>
+        <h1 class="pt">图片裁剪</h1>
+        <p class="pd">自由裁剪或按预设比例裁剪图片</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择图片</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="crop-file" class="ipt" placeholder="选择图片文件..." readonly/></div><button class="bb" onclick="pickFile('crop-file', 'image')">浏览</button></div></div>
+          <div class="fd"><label class="lb">裁剪比例</label><div class="preset-row"><button class="preset-btn on" onclick="setPreset(this,'free')">自由</button><button class="preset-btn" onclick="setPreset(this,'1:1')">1:1</button><button class="preset-btn" onclick="setPreset(this,'16:9')">16:9</button><button class="preset-btn" onclick="setPreset(this,'4:3')">4:3</button><button class="preset-btn" onclick="setPreset(this,'3:4')">3:4</button><button class="preset-btn" onclick="setPreset(this,'9:16')">9:16</button></div></div>
+          <button class="bp" onclick="doCrop()">开始裁剪</button>
+          <div id="crop-stat"></div>
+        </div>
+      </div>
+
+      <!-- 图片压缩 -->
+      <div class="pg" id="p-imgcompress">
+        <div class="bc"><span>图片工具</span><span class="sep">/</span><span class="cur">图片压缩</span></div>
+        <h1 class="pt">图片压缩</h1>
+        <p class="pd">智能压缩图片，保持质量的同时减小体积</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择图片</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="cmp-file" class="ipt" placeholder="选择图片文件..." readonly/></div><button class="bb" onclick="pickFile('cmp-file', 'image')">浏览</button></div></div>
+          <div class="fd"><label class="lb">压缩质量</label><div class="slider-wrap"><input type="range" id="cmp-q" min="10" max="100" value="85" oninput="document.getElementById('cmp-val').textContent=this.value+'%'"><span class="slider-val" id="cmp-val">85%</span></div></div>
+          <div class="fd"><label class="lb">目标格式</label><select id="cmp-fmt" class="ipt"><option value="original">保持原格式</option><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></div>
+          <button class="bp" onclick="doCompress()">开始压缩</button>
+          <div id="cmp-stat"></div>
+          <div id="cmp-result" style="display:none" class="size-cmp"><div class="size-item"><div class="label">原始大小</div><div class="val before" id="cmp-before">-</div></div><div class="arrow-icon">→</div><div class="size-item"><div class="label">压缩后</div><div class="val after" id="cmp-after">-</div></div></div>
+        </div>
+      </div>
+
+      <!-- 格式转换 -->
+      <div class="pg" id="p-imgconvert">
+        <div class="bc"><span>图片工具</span><span class="sep">/</span><span class="cur">格式转换</span></div>
+        <h1 class="pt">格式转换</h1>
+        <p class="pd">批量转换图片格式，支持 JPG/PNG/WebP/BMP/GIF</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择图片</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="cvt-file" class="ipt" placeholder="选择图片文件..." readonly/></div><button class="bb" onclick="pickFile('cvt-file', 'image')">浏览</button></div></div>
+          <div class="fd"><label class="lb">目标格式</label><select id="cvt-fmt" class="ipt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="bmp">BMP</option><option value="gif">GIF</option><option value="tiff">TIFF</option></select></div>
+          <button class="bp" onclick="doConvert()">开始转换</button>
+          <div id="cvt-stat"></div>
+        </div>
+      </div>
+
+      <!-- 图片缩放 -->
+      <div class="pg" id="p-imgresize">
+        <div class="bc"><span>图片工具</span><span class="sep">/</span><span class="cur">图片缩放</span></div>
+        <h1 class="pt">图片缩放</h1>
+        <p class="pd">调整图片尺寸，支持按比例缩放或指定尺寸</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择图片</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="rsz-file" class="ipt" placeholder="选择图片文件..." readonly/></div><button class="bb" onclick="pickFile('rsz-file', 'image')">浏览</button></div></div>
+          <div class="fd"><label class="lb">缩放模式</label><div class="mg"><button class="mb on" onclick="setMode(this,'percent')"><div class="mbl">百分比</div></button><button class="mb" onclick="setMode(this,'size')"><div class="mbl">指定尺寸</div></button></div></div>
+          <div class="fd" id="rsz-pct"><label class="lb">缩放比例</label><div class="slider-wrap"><input type="range" id="rsz-scale" min="10" max="200" value="100" oninput="document.getElementById('rsz-val').textContent=this.value+'%'"><span class="slider-val" id="rsz-val">100%</span></div></div>
+          <div class="fd" id="rsz-dim" style="display:none"><label class="lb">目标尺寸</label><div class="ir"><input type="number" id="rsz-w" class="ipt" placeholder="宽度" style="flex:1"><span style="color:var(--t3)">×</span><input type="number" id="rsz-h" class="ipt" placeholder="高度" style="flex:1"></div></div>
+          <button class="bp" onclick="doResize()">开始缩放</button>
+          <div id="rsz-stat"></div>
+        </div>
+      </div>
+
+      <!-- PDF 合并拆分 -->
+      <div class="pg" id="p-pdfmerge">
+        <div class="bc"><span>PDF 工具</span><span class="sep">/</span><span class="cur">合并拆分</span></div>
+        <h1 class="pt">PDF 合并拆分</h1>
+        <p class="pd">合并多个 PDF 文件，或按页拆分 PDF</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">操作模式</label><div class="mg"><button class="mb on" onclick="setMode(this,'merge')"><div class="mbl">合并 PDF</div></button><button class="mb" onclick="setMode(this,'split')"><div class="mbl">拆分 PDF</div></button></div></div>
+          <div id="pdfm-merge">
+            <div class="fd"><label class="lb">选择 PDF 文件（可多选）</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="pdfm-files" class="ipt" placeholder="选择多个 PDF 文件..." readonly/></div><button class="bb" onclick="pickFiles('pdfm-files', 'pdf')">浏览</button></div></div>
+            <div class="file-list" id="pdfm-list"></div>
+          </div>
+          <div id="pdfm-split" style="display:none">
+            <div class="fd"><label class="lb">选择 PDF 文件</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="pdfs-file" class="ipt" placeholder="选择 PDF 文件..." readonly/></div><button class="bb" onclick="pickFile('pdfs-file', 'pdf')">浏览</button></div></div>
+            <div class="fd"><label class="lb">拆分方式</label><select id="pdfs-mode" class="ipt"><option value="single">每页单独保存</option><option value="range">按页码范围</option></select></div>
+          </div>
+          <button class="bp" onclick="doPdfMerge()">开始处理</button>
+          <div id="pdfm-stat"></div>
+        </div>
+      </div>
+
+      <!-- PDF 提取文本 -->
+      <div class="pg" id="p-pdftext">
+        <div class="bc"><span>PDF 工具</span><span class="sep">/</span><span class="cur">提取文本</span></div>
+        <h1 class="pt">PDF 提取文本</h1>
+        <p class="pd">从 PDF 中提取文字内容，支持复制和导出</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择 PDF 文件</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="pdft-file" class="ipt" placeholder="选择 PDF 文件..." readonly/></div><button class="bb" onclick="pickFile('pdft-file', 'pdf')">浏览</button></div></div>
+          <div class="fd"><label class="lb">页码范围（可选）</label><input type="text" id="pdft-pages" class="ipt" placeholder="例如: 1-5, 8, 10-12，留空表示全部"/></div>
+          <button class="bp" onclick="doPdfExtract()">提取文本</button>
+          <div id="pdft-stat"></div>
+          <div id="pdft-result" style="display:none" class="rb"><h4>提取结果</h4><textarea id="pdft-text" class="rta" readonly></textarea></div>
+        </div>
+      </div>
+
+      <!-- PDF 添加水印 -->
+      <div class="pg" id="p-pdfwatermark">
+        <div class="bc"><span>PDF 工具</span><span class="sep">/</span><span class="cur">添加水印</span></div>
+        <h1 class="pt">PDF 添加水印</h1>
+        <p class="pd">为 PDF 添加文字或图片水印</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择 PDF 文件</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="wm-file" class="ipt" placeholder="选择 PDF 文件..." readonly/></div><button class="bb" onclick="pickFile('wm-file', 'pdf')">浏览</button></div></div>
+          <div class="fd"><label class="lb">水印类型</label><div class="mg"><button class="mb on" onclick="setMode(this,'text')"><div class="mbl">文字水印</div></button><button class="mb" onclick="setMode(this,'image')"><div class="mbl">图片水印</div></button></div></div>
+          <div class="fd" id="wm-text"><label class="lb">水印文字</label><input type="text" id="wm-txt" class="ipt" placeholder="输入水印文字..."/></div>
+          <div class="fd" id="wm-img" style="display:none"><label class="lb">水印图片</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="wm-imgfile" class="ipt" placeholder="选择水印图片..." readonly/></div><button class="bb" onclick="pickFile('wm-imgfile', 'image')">浏览</button></div></div>
+          <div class="fd"><label class="lb">水印位置</label><select id="wm-pos" class="ipt"><option value="center">居中</option><option value="topleft">左上角</option><option value="topright">右上角</option><option value="bottomleft">左下角</option><option value="bottomright">右下角</option><option value="tile">平铺</option></select></div>
+          <button class="bp" onclick="doPdfWatermark()">添加水印</button>
+          <div id="wm-stat"></div>
+        </div>
+      </div>
+
+      <!-- PDF 添加签名 -->
+      <div class="pg" id="p-pdfsign">
+        <div class="bc"><span>PDF 工具</span><span class="sep">/</span><span class="cur">添加签名</span></div>
+        <h1 class="pt">PDF 添加签名</h1>
+        <p class="pd">在 PDF 上添加电子签名</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择 PDF 文件</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="sign-file" class="ipt" placeholder="选择 PDF 文件..." readonly/></div><button class="bb" onclick="pickFile('sign-file', 'pdf')">浏览</button></div></div>
+          <div class="fd"><label class="lb">签名方式</label><div class="mg"><button class="mb on" onclick="setMode(this,'draw')"><div class="mbl">手绘签名</div></button><button class="mb" onclick="setMode(this,'image')"><div class="mbl">图片签名</div></button><button class="mb" onclick="setMode(this,'text')"><div class="mbl">文字签名</div></button></div></div>
+          <div class="fd" id="sign-draw"><label class="lb">绘制签名</label><div style="background:#fff;border-radius:8px;padding:10px"><canvas id="sign-canvas" width="400" height="150" style="border:2px dashed #ccc;border-radius:4px;cursor:crosshair;width:100%"></canvas></div><div style="text-align:right;margin-top:8px"><button class="bb" onclick="clearSign()">清除</button></div></div>
+          <button class="bp" onclick="doPdfSign()">添加签名</button>
+          <div id="sign-stat"></div>
+        </div>
+      </div>
+
+      <!-- PDF 加密 -->
+      <div class="pg" id="p-pdfencrypt">
+        <div class="bc"><span>PDF 工具</span><span class="sep">/</span><span class="cur">PDF 加密</span></div>
+        <h1 class="pt">PDF 加密</h1>
+        <p class="pd">为 PDF 设置密码保护，限制打印和编辑权限</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择 PDF 文件</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="enc-file" class="ipt" placeholder="选择 PDF 文件..." readonly/></div><button class="bb" onclick="pickFile('enc-file', 'pdf')">浏览</button></div></div>
+          <div class="fd"><label class="lb">打开密码</label><input type="password" id="enc-pwd" class="ipt" placeholder="设置打开密码（可选）"/></div>
+          <div class="fd"><label class="lb">权限密码</label><input type="password" id="enc-ppwd" class="ipt" placeholder="设置权限密码（可选）"/></div>
+          <div class="fd"><label class="lb">权限设置</label><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2)"><input type="checkbox" id="enc-print" checked> 允许打印</label><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2)"><input type="checkbox" id="enc-copy" checked> 允许复制内容</label><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2)"><input type="checkbox" id="enc-edit"> 允许编辑</label></div></div>
+          <button class="bp" onclick="doPdfEncrypt()">加密 PDF</button>
+          <div id="enc-stat"></div>
+        </div>
+      </div>
+
+      <!-- PDF 压缩 -->
+      <div class="pg" id="p-pdfcompress">
+        <div class="bc"><span>PDF 工具</span><span class="sep">/</span><span class="cur">PDF 压缩</span></div>
+        <h1 class="pt">PDF 压缩</h1>
+        <p class="pd">减小 PDF 文件大小，优化存储和传输</p>
+        <div class="cd">
+          <div class="fd"><label class="lb">选择 PDF 文件</label><div class="ir"><div class="iw" style="flex:1"><input type="text" id="pc-file" class="ipt" placeholder="选择 PDF 文件..." readonly/></div><button class="bb" onclick="pickFile('pc-file', 'pdf')">浏览</button></div></div>
+          <div class="fd"><label class="lb">压缩级别</label><select id="pc-lvl" class="ipt"><option value="low">低（画质优先）</option><option value="medium" selected>中（平衡）</option><option value="high">高（体积最小）</option></select></div>
+          <button class="bp" onclick="doPdfCompress()">开始压缩</button>
+          <div id="pc-stat"></div>
+          <div id="pc-result" style="display:none" class="size-cmp"><div class="size-item"><div class="label">原始大小</div><div class="val before" id="pc-before">-</div></div><div class="arrow-icon">→</div><div class="size-item"><div class="label">压缩后</div><div class="val after" id="pc-after">-</div></div></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // 全局状态
+    let currentMode = {};
+    let selectedFiles = [];
+
+    // 切换分类
+    function toggleCat(btn) {
+      btn.classList.toggle('open');
+      btn.nextElementSibling.classList.toggle('open');
+    }
+
+    // 切换页面
+    function showPage(page) {
+      document.querySelectorAll('.pg').forEach(p => p.classList.remove('on'));
+      document.querySelectorAll('.ni').forEach(n => n.classList.remove('on'));
+      document.getElementById('p-' + page).classList.add('on');
+      document.querySelector('.ni[data-p="' + page + '"]').classList.add('on');
+    }
+
+    // 设置模式
+    function setMode(btn, mode) {
+      btn.parentElement.querySelectorAll('.mb').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      currentMode[btn.closest('.pg').id] = mode;
+    }
+
+    // 设置预设
+    function setPreset(btn, preset) {
+      btn.parentElement.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    }
+
+    // 选择文件夹
+    async function pickDir(elId) {
+      try {
+        const res = await fetch('/api/select-folder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (data.path) {
+          document.getElementById(elId).value = data.path;
+        }
+      } catch (e) {
+        alert('选择文件夹失败: ' + e.message);
+      }
+    }
+
+    // 选择文件
+    async function pickFile(elId, type) {
+      const input = document.createElement('input');
+      input.type = 'file';
+      if (type === 'image') input.accept = 'image/*';
+      else if (type === 'video') input.accept = 'video/*';
+      else if (type === 'audio') input.accept = 'audio/*';
+      else if (type === 'pdf') input.accept = '.pdf';
+      else if (type === 'audio,video') input.accept = 'audio/*,video/*';
+      input.onchange = async (e) => {
+        if (e.target.files[0]) {
+          const file = e.target.files[0];
+          document.getElementById(elId).value = file.name;
+          // 上传文件到服务器
+          const formData = new FormData();
+          formData.append('file', file);
+          try {
+            const res = await fetch('/api/upload', {
+              method: 'POST',
+              body: formData
+            });
+            const data = await res.json();
+            if (data.path) {
+              document.getElementById(elId).dataset.path = data.path;
+            }
+          } catch (err) {
+            console.error('上传失败:', err);
+          }
+        }
+      };
+      input.click();
+    }
+
+    // 选择多个文件
+    async function pickFiles(elId, type) {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.multiple = true;
+      if (type === 'pdf') input.accept = '.pdf';
+      input.onchange = async (e) => {
+        selectedFiles = Array.from(e.target.files);
+        document.getElementById(elId).value = selectedFiles.map(f => f.name).join(', ');
+        // 显示文件列表
+        const list = document.getElementById(elId.replace('-files', '-list'));
+        if (list) {
+          list.innerHTML = selectedFiles.map((f, i) => 
+            '<div class="file-item"><span class="idx">' + (i+1) + '</span><span class="path">' + f.name + '</span><button class="del" onclick="removeFile(' + i + ')">×</button></div>'
+          ).join('');
+        }
+      };
+      input.click();
+    }
+
+    function removeFile(idx) {
+      selectedFiles.splice(idx, 1);
+      document.getElementById('pdfm-files').value = selectedFiles.map(f => f.name).join(', ');
+      const list = document.getElementById('pdfm-list');
+      if (list) {
+        list.innerHTML = selectedFiles.map((f, i) => 
+          '<div class="file-item"><span class="idx">' + (i+1) + '</span><span class="path">' + f.name + '</span><button class="del" onclick="removeFile(' + i + ')">×</button></div>'
+        ).join('');
+      }
+    }
+
+    // 显示状态
+    function showStatus(elId, type, msg) {
+      const el = document.getElementById(elId);
+      el.className = 'st ' + type;
+      el.innerHTML = msg;
+      el.style.display = 'flex';
+    }
+
+    function hideStatus(elId) {
+      document.getElementById(elId).style.display = 'none';
+    }
+
+    // ========== 视频下载 ==========
+    async function doDownload() {
+      const url = document.getElementById('v-url').value.trim();
+      const path = document.getElementById('v-path').value.trim();
+      
+      if (!url) {
+        showStatus('v-stat', 'er', '请输入视频链接');
+        return;
+      }
+      
+      hideStatus('v-stat');
+      document.getElementById('v-pw').style.display = 'block';
+      document.getElementById('v-btn').disabled = true;
+      document.getElementById('v-btn').textContent = '下载中...';
+      
+      try {
+        const res = await fetch('/api/download-video', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, outputPath: path })
+        });
+        
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          
+          const text = decoder.decode(value);
+          const lines = text.split('\n');
+          
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const d = JSON.parse(line.slice(6));
+                document.getElementById('v-pf').style.width = d.percent + '%';
+                document.getElementById('v-pct').textContent = d.percent.toFixed(1) + '%';
+                
+                if (d.status === 'downloading') {
+                  document.getElementById('v-st').textContent = '下载中...';
+                } else if (d.status === 'done') {
+                  document.getElementById('v-st').textContent = '下载完成！';
+                  showStatus('v-stat', 'ok', '视频已保存到: ' + (d.filePath || path || 'Downloads'));
+                  document.getElementById('v-btn').textContent = '下载完成';
+                  document.getElementById('v-btn').disabled = false;
+                  return;
+                } else if (d.status === 'error') {
+                  showStatus('v-stat', 'er', d.message || '下载失败');
+                  document.getElementById('v-btn').textContent = '重新下载';
+                  document.getElementById('v-btn').disabled = false;
+                  return;
+                }
+              } catch (e) {}
+            }
+          }
+        }
+      } catch (e) {
+        showStatus('v-stat', 'er', '下载失败: ' + e.message);
+        document.getElementById('v-btn').textContent = '重新下载';
+        document.getElementById('v-btn').disabled = false;
+      }
+    }
+
+    // ========== 字幕提取 ==========
+    async function doExtractSubtitle() {
+      const file = document.getElementById('sub-file').dataset.path;
+      const fmt = document.getElementById('sub-fmt').value;
+      
+      if (!file) { showStatus('sub-stat', 'er', '请选择视频文件'); return; }
+      
+      showStatus('sub-stat', 'ok', '正在提取字幕...');
+      try {
+        const res = await fetch('/api/extract-subtitle', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, format: fmt})
+        });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('sub-stat', 'ok', '字幕已保存: ' + data.path);
+        } else {
+          showStatus('sub-stat', 'er', data.message || '提取失败');
+        }
+      } catch (e) {
+        showStatus('sub-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== 语音转文字 ==========
+    async function doSpeechToText() {
+      const file = document.getElementById('spk-file').dataset.path;
+      const lang = document.getElementById('spk-lang').value;
+      
+      if (!file) { showStatus('spk-stat', 'er', '请选择文件'); return; }
+      
+      showStatus('spk-stat', 'ok', '正在识别...');
+      try {
+        const res = await fetch('/api/speech-to-text', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, language: lang})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('spk-result').style.display = 'block';
+          document.getElementById('spk-text').value = data.text;
+          showStatus('spk-stat', 'ok', '识别完成');
+        } else {
+          showStatus('spk-stat', 'er', data.message || data.note || '识别失败');
+        }
+      } catch (e) {
+        showStatus('spk-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== 帧提取 ==========
+    async function doExtractFrames() {
+      const file = document.getElementById('frm-file').dataset.path;
+      const mode = currentMode['p-frame'] || 'interval';
+      const interval = document.getElementById('frm-sec').value;
+      const fmt = document.getElementById('frm-fmt').value;
+      
+      if (!file) { showStatus('frm-stat', 'er', '请选择视频文件'); return; }
+      
+      showStatus('frm-stat', 'ok', '正在提取帧...');
+      try {
+        const res = await fetch('/api/extract-frames', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, mode, interval: parseInt(interval), format: fmt})
+        });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('frm-stat', 'ok', `已提取 ${data.count} 帧到: ${data.path}`);
+        } else {
+          showStatus('frm-stat', 'er', data.message || '提取失败');
+        }
+      } catch (e) {
+        showStatus('frm-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== OCR ==========
+    async function doOCR() {
+      const file = document.getElementById('ocr-file').dataset.path;
+      const lang = document.getElementById('ocr-lang').value;
+      
+      if (!file) { showStatus('ocr-stat', 'er', '请选择图片'); return; }
+      
+      showStatus('ocr-stat', 'ok', '正在识别...');
+      try {
+        const res = await fetch('/api/ocr', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, language: lang})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('ocr-result').style.display = 'block';
+          document.getElementById('ocr-text').value = data.text;
+          showStatus('ocr-stat', 'ok', '识别完成');
+        } else {
+          showStatus('ocr-stat', 'er', data.message || data.note || '识别失败');
+        }
+      } catch (e) {
+        showStatus('ocr-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== 图片裁剪 ==========
+    async function doCrop() {
+      const file = document.getElementById('crop-file').dataset.path;
+      const preset = document.querySelector('.preset-btn.on')?.textContent || 'free';
+      
+      if (!file) { showStatus('crop-stat', 'er', '请选择图片'); return; }
+      
+      showStatus('crop-stat', 'ok', '正在裁剪...');
+      try {
+        const res = await fetch('/api/image-crop', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, ratio: preset})
+        });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('crop-stat', 'ok', '裁剪完成: ' + data.path);
+        } else {
+          showStatus('crop-stat', 'er', data.message || '裁剪失败');
+        }
+      } catch (e) {
+        showStatus('crop-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== 图片压缩 ==========
+    async function doCompress() {
+      const file = document.getElementById('cmp-file').dataset.path;
+      const quality = document.getElementById('cmp-q').value;
+      const fmt = document.getElementById('cmp-fmt').value;
+      
+      if (!file) { showStatus('cmp-stat', 'er', '请选择图片'); return; }
+      
+      showStatus('cmp-stat', 'ok', '正在压缩...');
+      try {
+        const res = await fetch('/api/image-compress', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, quality: parseInt(quality), format: fmt})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('cmp-result').style.display = 'flex';
+          document.getElementById('cmp-before').textContent = (data.originalSize / 1024).toFixed(1) + ' KB';
+          document.getElementById('cmp-after').textContent = (data.compressedSize / 1024).toFixed(1) + ' KB';
+          showStatus('cmp-stat', 'ok', `压缩完成! 节省 ${data.ratio}%`);
+        } else {
+          showStatus('cmp-stat', 'er', data.message || '压缩失败');
+        }
+      } catch (e) {
+        showStatus('cmp-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== 格式转换 ==========
+    async function doConvert() {
+      const file = document.getElementById('cvt-file').dataset.path;
+      const fmt = document.getElementById('cvt-fmt').value;
+      
+      if (!file) { showStatus('cvt-stat', 'er', '请选择图片'); return; }
+      
+      showStatus('cvt-stat', 'ok', '正在转换...');
+      try {
+        const res = await fetch('/api/image-convert', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, format: fmt})
+        });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('cvt-stat', 'ok', '转换完成: ' + data.path);
+        } else {
+          showStatus('cvt-stat', 'er', data.message || '转换失败');
+        }
+      } catch (e) {
+        showStatus('cvt-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== 图片缩放 ==========
+    async function doResize() {
+      const file = document.getElementById('rsz-file').dataset.path;
+      const mode = currentMode['p-imgresize'] || 'percent';
+      const scale = document.getElementById('rsz-scale').value;
+      const width = document.getElementById('rsz-w')?.value;
+      const height = document.getElementById('rsz-h')?.value;
+      
+      if (!file) { showStatus('rsz-stat', 'er', '请选择图片'); return; }
+      
+      showStatus('rsz-stat', 'ok', '正在缩放...');
+      try {
+        const body = {file, mode, scale: parseInt(scale)};
+        if (mode === 'size') { body.width = parseInt(width) || 800; body.height = parseInt(height) || 600; }
+        
+        const res = await fetch('/api/image-resize', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('rsz-stat', 'ok', '缩放完成: ' + data.path);
+        } else {
+          showStatus('rsz-stat', 'er', data.message || '缩放失败');
+        }
+      } catch (e) {
+        showStatus('rsz-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== PDF合并拆分 ==========
+    async function doPdfMerge() {
+      const mode = currentMode['p-pdfmerge'] || 'merge';
+      
+      if (mode === 'merge') {
+        const files = selectedFiles.map(f => f.path || f.name);
+        if (files.length < 2) { showStatus('pdfm-stat', 'er', '请选择至少2个PDF文件'); return; }
+        
+        showStatus('pdfm-stat', 'ok', '正在合并...');
+        try {
+          const res = await fetch('/api/pdf-merge', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({files})
+          });
+          const data = await res.json();
+          if (data.success) {
+            showStatus('pdfm-stat', 'ok', '合并完成: ' + data.path);
+          } else {
+            showStatus('pdfm-stat', 'er', data.message || '合并失败');
+          }
+        } catch (e) {
+          showStatus('pdfm-stat', 'er', '请求失败: ' + e.message);
+        }
+      } else {
+        const file = document.getElementById('pdfs-file').dataset.path;
+        if (!file) { showStatus('pdfm-stat', 'er', '请选择PDF文件'); return; }
+        
+        showStatus('pdfm-stat', 'ok', '正在拆分...');
+        try {
+          const res = await fetch('/api/pdf-split', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({file})
+          });
+          const data = await res.json();
+          if (data.success) {
+            showStatus('pdfm-stat', 'ok', `已拆分为 ${data.count} 页: ${data.path}`);
+          } else {
+            showStatus('pdfm-stat', 'er', data.message || '拆分失败');
+          }
+        } catch (e) {
+          showStatus('pdfm-stat', 'er', '请求失败: ' + e.message);
+        }
+      }
+    }
+
+    // ========== PDF提取文本 ==========
+    async function doPdfExtract() {
+      const file = document.getElementById('pdft-file').dataset.path;
+      const pages = document.getElementById('pdft-pages').value;
+      
+      if (!file) { showStatus('pdft-stat', 'er', '请选择PDF文件'); return; }
+      
+      showStatus('pdft-stat', 'ok', '正在提取...');
+      try {
+        const res = await fetch('/api/pdf-extract-text', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, pages})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('pdft-result').style.display = 'block';
+          document.getElementById('pdft-text').value = data.text;
+          showStatus('pdft-stat', 'ok', '提取完成');
+        } else {
+          showStatus('pdft-stat', 'er', data.message || '提取失败');
+        }
+      } catch (e) {
+        showStatus('pdft-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== PDF水印 ==========
+    async function doPdfWatermark() {
+      const file = document.getElementById('wm-file').dataset.path;
+      const type = currentMode['p-pdfwatermark'] || 'text';
+      const text = document.getElementById('wm-txt').value;
+      const position = document.getElementById('wm-pos').value;
+      
+      if (!file) { showStatus('wm-stat', 'er', '请选择PDF文件'); return; }
+      if (type === 'text' && !text) { showStatus('wm-stat', 'er', '请输入水印文字'); return; }
+      
+      showStatus('wm-stat', 'ok', '正在添加水印...');
+      try {
+        const res = await fetch('/api/pdf-watermark', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, type, text, position})
+        });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('wm-stat', 'ok', '水印添加完成: ' + data.path);
+        } else {
+          showStatus('wm-stat', 'er', data.message || '添加失败');
+        }
+      } catch (e) {
+        showStatus('wm-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== PDF签名 ==========
+    async function doPdfSign() {
+      const file = document.getElementById('sign-file').dataset.path;
+      const type = currentMode['p-pdfsign'] || 'draw';
+      
+      if (!file) { showStatus('sign-stat', 'er', '请选择PDF文件'); return; }
+      
+      showStatus('sign-stat', 'ok', '正在添加签名...');
+      try {
+        const res = await fetch('/api/pdf-sign', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, type})
+        });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('sign-stat', 'ok', '签名添加完成: ' + data.path);
+        } else {
+          showStatus('sign-stat', 'er', data.message || data.note || '添加失败');
+        }
+      } catch (e) {
+        showStatus('sign-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== PDF加密 ==========
+    async function doPdfEncrypt() {
+      const file = document.getElementById('enc-file').dataset.path;
+      const password = document.getElementById('enc-pwd').value;
+      
+      if (!file) { showStatus('enc-stat', 'er', '请选择PDF文件'); return; }
+      if (!password) { showStatus('enc-stat', 'er', '请设置密码'); return; }
+      
+      showStatus('enc-stat', 'ok', '正在加密...');
+      try {
+        const res = await fetch('/api/pdf-encrypt', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, password})
+        });
+        const data = await res.json();
+        if (data.success) {
+          showStatus('enc-stat', 'ok', '加密完成: ' + data.path);
+        } else {
+          showStatus('enc-stat', 'er', data.message || '加密失败');
+        }
+      } catch (e) {
+        showStatus('enc-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+
+    // ========== PDF压缩 ==========
+    async function doPdfCompress() {
+      const file = document.getElementById('pc-file').dataset.path;
+      const level = document.getElementById('pc-lvl').value;
+      
+      if (!file) { showStatus('pc-stat', 'er', '请选择PDF文件'); return; }
+      
+      showStatus('pc-stat', 'ok', '正在压缩...');
+      try {
+        const res = await fetch('/api/pdf-compress', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({file, level})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('pc-result').style.display = 'flex';
+          document.getElementById('pc-before').textContent = (data.originalSize / 1024).toFixed(1) + ' KB';
+          document.getElementById('pc-after').textContent = (data.compressedSize / 1024).toFixed(1) + ' KB';
+          showStatus('pc-stat', 'ok', `压缩完成! 节省 ${data.ratio}%`);
+        } else {
+          showStatus('pc-stat', 'er', data.message || '压缩失败');
+        }
+      } catch (e) {
+        showStatus('pc-stat', 'er', '请求失败: ' + e.message);
+      }
+    }
+    function clearSign() {
+      const canvas = document.getElementById('sign-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // 初始化签名画布
+    document.addEventListener('DOMContentLoaded', function() {
+      const canvas = document.getElementById('sign-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+        
+        canvas.addEventListener('mousedown', (e) => {
+          drawing = true;
+          ctx.beginPath();
+          ctx.moveTo(e.offsetX, e.offsetY);
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+          if (!drawing) return;
+          ctx.lineTo(e.offsetX, e.offsetY);
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
+        
+        canvas.addEventListener('mouseup', () => drawing = false);
+        canvas.addEventListener('mouseout', () => drawing = false);
+      }
+    });
+  </script>
+</body>
+</html>

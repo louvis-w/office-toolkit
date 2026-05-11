@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Toolkit - 免费办公工具</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: rgba(30, 41, 59, 0.5);
+      --bg-input: rgba(15, 23, 42, 0.5);
+      --border: rgba(51, 65, 85, 0.5);
+      --border-focus: rgba(6, 182, 212, 0.5);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-start: #06b6d4;
+      --accent-end: #3b82f6;
+      --success: #22c55e;
+      --error: #ef4444;
+    }
+    body {
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, var(--bg-primary), #1a2332, var(--bg-primary));
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .app { display: flex; height: 100vh; }
+    .sidebar {
+      width: 260px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(24px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-header { padding: 28px 24px 20px; }
+    .sidebar-logo {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .sidebar-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .sidebar-nav { padding: 0 16px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: inherit;
+    }
+    .nav-btn:hover { background: rgba(30, 41, 59, 0.5); color: var(--text-primary); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(59, 130, 246, 0.12));
+      border-color: rgba(6, 182, 212, 0.25);
+      color: #67e8f9;
+    }
+    .nav-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .sidebar-footer { padding: 16px; }
+    .main { flex: 1; overflow-y: auto; padding: 40px; }
+    .main::-webkit-scrollbar { width: 6px; }
+    .main::-webkit-scrollbar-track { background: transparent; }
+    .main::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    .page { display: none; max-width: 860px; margin: 0 auto; }
+    .page.active { display: block; animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .page-title { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+    .page-desc { color: var(--text-secondary); font-size: 14px; margin-bottom: 32px; }
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+    }
+    .field { margin-bottom: 24px; }
+    .field:last-child { margin-bottom: 0; }
+    .label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 8px; }
+    .input-wrap { position: relative; }
+    .input-wrap svg {
+      position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+      width: 20px; height: 20px; color: var(--text-muted); pointer-events: none;
+    }
+    .input {
+      width: 100%; padding: 14px 16px 14px 48px;
+      background: var(--bg-input); border: 1px solid #475569; border-radius: 12px;
+      color: var(--text-primary); font-size: 14px; font-family: inherit; outline: none; transition: all 0.2s;
+    }
+    .input::placeholder { color: var(--text-muted); }
+    .input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.12); }
+    .input-row { display: flex; gap: 12px; }
+    .input-row .input-wrap { flex: 1; }
+    .btn-browse {
+      padding: 14px 24px; background: #334155; border: none; border-radius: 12px;
+      color: var(--text-primary); font-size: 14px; font-weight: 500; cursor: pointer;
+      transition: background 0.2s; font-family: inherit; white-space: nowrap;
+    }
+    .btn-browse:hover { background: #475569; }
+    select.input {
+      padding-left: 16px; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 16px center;
+    }
+    .hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+    .btn-primary {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+      border: none; border-radius: 14px; color: white; font-size: 16px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: all 0.25s; font-family: inherit; margin-top: 32px;
+    }
+    .btn-primary:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary svg { width: 20px; height: 20px; }
+    .status {
+      margin-top: 24px; padding: 14px 18px; border-radius: 12px;
+      display: flex; align-items: center; gap: 10px; font-size: 14px; animation: fadeIn 0.3s ease;
+    }
+    .status.success { background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.25); color: #86efac; }
+    .status.error { background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .status svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .progress-wrap {
+      margin-top: 24px; padding: 18px; background: var(--bg-input);
+      border-radius: 12px; animation: fadeIn 0.3s ease;
+    }
+    .progress-header { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+    .progress-track { width: 100%; height: 6px; background: #334155; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-start), var(--accent-end)); border-radius: 3px; transition: width 0.4s ease; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+    .result-box { margin-top: 24px; padding: 18px; background: var(--bg-input); border-radius: 12px; animation: fadeIn 0.3s ease; }
+    .result-box h4 { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 12px; }
+    .result-textarea {
+      width: 100%; min-height: 200px; padding: 14px;
+      background: rgba(30, 41, 59, 0.5); border: 1px solid #475569; border-radius: 10px;
+      color: #cbd5e1; font-size: 13px; line-height: 1.7; resize: vertical; font-family: inherit; outline: none;
+    }
+    .result-meta { font-size: 12px; color: var(--text-muted); margin-top: 10px; }
+    .file-list { display: flex; flex-direction: column; gap: 6px; }
+    .file-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); padding: 6px 0; border-bottom: 1px solid rgba(51, 65, 85, 0.3); }
+    .file-item:last-child { border-bottom: none; }
+    .file-item svg { width: 14px; height: 14px; color: var(--accent-start); flex-shrink: 0; }
+    .platform-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+    .platform-card { padding: 18px; background: rgba(30, 41, 59, 0.3); border: 1px solid rgba(51, 65, 85, 0.3); border-radius: 14px; }
+    .platform-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .platform-card p { font-size: 12px; color: var(--text-muted); }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 32px; }
+    .mode-btn {
+      padding: 16px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.3); color: var(--text-primary);
+      cursor: pointer; text-align: left; transition: all 0.2s; font-family: inherit;
+    }
+    .mode-btn:hover { background: rgba(30, 41, 59, 0.5); }
+    .mode-btn.active { background: rgba(6, 182, 212, 0.08); border-color: rgba(6, 182, 212, 0.25); }
+    .mode-btn-inner { display: flex; align-items: center; gap: 12px; }
+    .mode-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .mode-btn.active svg { color: var(--accent-start); }
+    .mode-btn-label { font-size: 14px; font-weight: 500; }
+    .mode-btn.active .mode-btn-label { color: #67e8f9; }
+    .mode-btn-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .preview-badge {
+      position: fixed; top: 16px; right: 16px; padding: 8px 16px;
+      background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 20px; font-size: 12px; font-weight: 500; color: #fbbf24;
+      z-index: 100; backdrop-filter: blur(8px);
+    }
+    @media (max-width: 768px) {
+      .sidebar { width: 64px; }
+      .sidebar-header, .sidebar-sub, .nav-btn span, .sidebar-footer { display: none; }
+      .sidebar-nav { padding: 0 8px; }
+      .nav-btn { justify-content: center; padding: 12px; }
+      .main { padding: 24px 16px; }
+      .platform-grid, .mode-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-badge">UI 预览模式</div>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">Office Toolkit</div>
+        <div class="sidebar-sub">免费办公工具箱</div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-page="video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>视频下载</span>
+        </button>
+        <button class="nav-btn" data-page="subtitle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="6" y1="16" x2="14" y2="16"/></svg>
+          <span>字幕提取</span>
+        </button>
+        <button class="nav-btn" data-page="frame">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>帧提取</span>
+        </button>
+        <button class="nav-btn" data-page="ocr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>OCR 识别</span>
+        </button>
+        <button class="nav-btn" data-page="pdf">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>PDF 工具</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>设置</span>
+        </button>
+      </div>
+    </aside>
+    <main class="main">
+      <!-- 视频下载 -->
+      <div class="page active" id="page-video">
+        <h2 class="page-title">视频下载</h2>
+        <p class="page-desc">支持 B站、抖音等平台的视频下载</p>
+        <div class="card">
+          <div class="field">
+            <label class="label">视频链接</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <input class="input" id="video-url" placeholder="粘贴 B站或抖音视频链接..." />
+            </div>
+          </div>
+          <div class="field">
+            <label class="label">保存位置</label>
+            <div class="input-row">
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <input class="input" id="video-output" placeholder="选择保存目录..." readonly />
+              </div>
+              <button class="btn-browse" onclick="alert('预览模式：实际应用中会打开文件夹选择器')">浏览</button>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="simulateDownload()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            开始下载
+          </button>
+          <div id="download-progress" style="display:none" class="progress-wrap">
+            <div class="progress-header"><span>下载进度</span><span id="dl-percent">0%</span></div>
+            <div class="progress-track"><div class="progress-fill" id="dl-bar" style="width:0%"></div></div>
+            <div class="progress-meta"><span id="dl-size">0 MB</span><span id="dl-speed">0 MB/s</span></div>
+          </div>
+          <div id="download-status"></div>
+        </div>
+        <div class="platform-grid">
+          <div class="platform-card"><h4>Bilibili (B站)</h4><p>支持普通视频、番剧、电影等</p></div>
+          <div class="platform-card"><h4>抖音</h4><p>支持短视频、无水印下载</p></div>
+        </div>
+      </div>
+      <!-- 字幕提取 -->
+      <div class="page" id="page-subtitle">
+        <h2 class="page-title">字幕提取</h2>
+        <p class="page-desc">从视频文件中提取内嵌字幕</p>
+        <div class="card">
+          <div class="field">
+            <label class="label">视频文件</label>
+            <div class="input-row">
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                <input class="input" placeholder="选择视频文件..." readonly />
+              </div>
+              <button class="btn-browse" onclick="alert('预览模式')">浏览</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label">输出目录</label>
+            <div class="input-row">
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <input class="input" placeholder="选择输出目录..." readonly />
+              </div>
+              <button class="btn-browse" onclick="alert('预览模式')">浏览</button>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="simulateExtract('subtitle')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="6" y1="16" x2="14" y2="16"/></svg>
+            提取字幕
+          </button>
+          <div id="subtitle-status"></div>
+          <div id="subtitle-result"></div>
+        </div>
+      </div>
+      <!-- 帧提取 -->
+      <div class="page" id="page-frame">
+        <h2 class="page-title">视频帧提取</h2>
+        <p class="page-desc">从视频中提取指定时间点的画面</p>
+        <div class="card">
+          <div class="field">
+            <label class="label">视频文件</label>
+            <div class="input-row">
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                <input class="input" placeholder="选择视频文件..." readonly />
+              </div>
+              <button class="btn-browse" onclick="alert('预览模式')">浏览</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label">时间点 (秒)</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <input class="input" placeholder="输入时间点，如: 10 或 10, 30, 60" />
+            </div>
+            <div class="hint">支持多个时间点，用逗号分隔</div>
+          </div>
+          <div class="field">
+            <label class="label">输出目录</label>
+            <div class="input-row">
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <input class="input" placeholder="选择输出目录..." readonly />
+              </div>
+              <button class="btn-browse" onclick="alert('预览模式')">浏览</button>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="simulateExtract('frame')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            提取帧
+          </button>
+          <div id="frame-status"></div>
+          <div id="frame-result"></div>
+        </div>
+      </div>
+      <!-- OCR 识别 -->
+      <div class="page" id="page-ocr">
+        <h2 class="page-title">OCR 文字识别</h2>
+        <p class="page-desc">从图片中提取文字内容</p>
+        <div class="card">
+          <div class="field">
+            <label class="label">图片文件</label>
+            <div class="input-row">
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <input class="input" placeholder="选择图片文件..." readonly />
+              </div>
+              <button class="btn-browse" onclick="alert('预览模式')">浏览</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label">识别语言</label>
+            <select class="input" style="padding-left:16px">
+              <option value="chi_sim+eng">中文 + 英文</option>
+              <option value="chi_sim">简体中文</option>
+              <option value="chi_tra">繁体中文</option>
+              <option value="eng">英文</option>
+              <option value="jpn">日文</option>
+              <option value="kor">韩文</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="simulateOcr()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            开始识别
+          </button>
+          <div id="ocr-status"></div>
+          <div id="ocr-result"></div>
+        </div>
+      </div>
+      <!-- PDF 工具 -->
+      <div class="page" id="page-pdf">
+        <h2 class="page-title">PDF 工具</h2>
+        <p class="page-desc">PDF 合并、拆分、文本提取等功能</p>
+        <div class="mode-grid">
+          <button class="mode-btn active" data-mode="merge" onclick="switchPdfMode('merge')">
+            <div class="mode-btn-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></svg>
+              <div><div class="mode-btn-label">合并 PDF</div><div class="mode-btn-desc">将多个PDF合并为一个</div></div>
+            </div>
+          </button>
+          <button class="mode-btn" data-mode="split" onclick="switchPdfMode('split')">
+            <div class="mode-btn-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg>
+              <div><div class="mode-btn-label">拆分 PDF</div><div class="mode-btn-desc">按页码拆分PDF</div></div>
+            </div>
+          </button>
+          <button class="mode-btn" data-mode="extract" onclick="switchPdfMode('extract')">
+            <div class="mode-btn-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <div><div class="mode-btn-label">提取文本</div><div class="mode-btn-desc">提取PDF中的文字</div></div>
+            </div>
+          </button>
+          <button class="mode-btn" data-mode="toImage" onclick="switchPdfMode('toImage')">
+            <div class="mode-btn-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <div><div class="mode-btn-label">转图片</div><div class="mode-btn-desc">PDF转为图片</div></div>
+            </div>
+          </button>
+        </div>
+        <div class="card">
+          <div class="field">
+            <label class="label">PDF文件</label>
+            <div class="input-row">
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <input class="input" placeholder="选择PDF文件..." readonly />
+              </div>
+              <button class="btn-browse" onclick="alert('预览模式')">浏览</button>
+            </div>
+          </div>
+          <div class="field" id="pdf-range-field" style="display:none">
+            <label class="label">页码范围</label>
+            <input class="input" style="padding-left:16px" placeholder="如: 1-5, 8, 10-12" />
+            <div class="hint">支持多种格式: 1-5, 8, 10-12</div>
+          </div>
+          <div class="field">
+            <label class="label">输出目录</label>
+            <div class="input-row">
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <input class="input" placeholder="选择输出目录..." readonly />
+              </div>
+              <button class="btn-browse" onclick="alert('预览模式')">浏览</button>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="simulatePdf()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            开始处理
+          </button>
+          <div id="pdf-status"></div>
+          <div id="pdf-result"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>
+    document.querySelectorAll('.nav-btn[data-page]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn[data-page]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + btn.dataset.page).classList.add('active');
+      });
+    });
+    function switchPdfMode(mode) {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('.mode-btn[data-mode="' + mode + '"]').classList.add('active');
+      document.getElementById('pdf-range-field').style.display = mode === 'split' ? 'block' : 'none';
+    }
+    function showStatus(id, type, msg) {
+      const el = document.getElementById(id);
+      const icon = type === 'success'
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+      el.innerHTML = '<div class="status ' + type + '">' + icon + '<span>' + msg + '</span></div>';
+    }
+    function simulateDownload() {
+      const url = document.getElementById('video-url').value;
+      if (!url) { showStatus('download-status', 'error', '请输入视频链接'); return; }
+      document.getElementById('download-progress').style.display = 'block';
+      document.getElementById('download-status').innerHTML = '';
+      let p = 0;
+      const iv = setInterval(() => {
+        p += Math.random() * 8 + 2;
+        if (p >= 100) { p = 100; clearInterval(iv); showStatus('download-status', 'success', '视频下载成功！'); }
+        document.getElementById('dl-percent').textContent = p.toFixed(1) + '%';
+        document.getElementById('dl-bar').style.width = p + '%';
+        document.getElementById('dl-size').textContent = (p * 0.52).toFixed(1) + ' MB';
+        document.getElementById('dl-speed').textContent = (Math.random() * 5 + 2).toFixed(1) + ' MB/s';
+      }, 300);
+    }
+    function simulateExtract(type) {
+      showStatus(type + '-status', 'success', type === 'subtitle' ? '成功提取 2 个字幕文件' : '成功提取 3 帧图片');
+      const files = type === 'subtitle' ? ['subtitle_0.srt', 'subtitle_1.ass'] : ['frame_0_10.000s.jpg', 'frame_1_30.000s.jpg', 'frame_2_60.000s.jpg'];
+      document.getElementById(type + '-result').innerHTML = '<div class="result-box"><h4>提取的文件:</h4><div class="file-list">' + files.map(f => '<div class="file-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' + f + '</div>').join('') + '</div></div>';
+    }
+    function simulateOcr() {
+      showStatus('ocr-status', 'success', '识别完成，置信度: 96.8%');
+      document.getElementById('ocr-result').innerHTML = '<div class="result-box"><h4>识别结果:</h4><textarea class="result-textarea" readonly>Office Toolkit - 免费多功能办公工具\n\n一个免费开源的桌面端办公工具，替代 WPS 等付费软件，\n实现视频下载、字幕提取、OCR 识别、PDF 编辑等功能。\n\n功能特性：\n1. 视频下载 - 支持 B站、抖音\n2. 字幕提取 - SRT、ASS、VTT\n3. 视频帧提取 - 按时间点截取\n4. OCR 文字识别 - 中英日韩多语言\n5. PDF 工具 - 合并、拆分、提取文本</textarea><div class="result-meta">识别到 42 个文字块</div></div>';
+    }
+    function simulatePdf() {
+      const mode = document.querySelector('.mode-btn.active').dataset.mode;
+      const msgs = { merge: 'PDF合并成功！', split: 'PDF拆分成功！生成 3 个文件', extract: '文本提取成功！共 12 页', toImage: 'PDF转图片成功！生成 12 张图片' };
+      showStatus('pdf-status', 'success', msgs[mode] || '处理完成');
+      if (mode === 'extract') {
+        document.getElementById('pdf-result').innerHTML = '<div class="result-box"><h4>提取的文本:</h4><textarea class="result-textarea" readonly>这是 PDF 文本提取的示例内容。\n\n在实际使用中，这里会显示从 PDF 文件中提取的全部文字内容。\n支持多页 PDF 文件的文本提取，保留原始排版格式。\n\n第一章 项目概述\n  1.1 项目背景\n  1.2 项目目标\n  1.3 技术选型\n\n第二章 系统设计\n  2.1 架构设计\n  2.2 数据库设计\n  2.3 接口设计</textarea></div>';
+      }
+    }
+  </script>
+</body>
+</html>

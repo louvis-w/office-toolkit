@@ -1,0 +1,11 @@
+{
+  "name": "office-toolkit",
+  "version": "1.0.0",
+  "description": "视频下载工具 - 支持 B站、抖音等平台",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["video", "download", "bilibili", "douyin"],
+  "license": "MIT"
+}

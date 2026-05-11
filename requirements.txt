@@ -1,0 +1,4 @@
+# Core optional dependencies for advanced features
+pikepdf
+PyMuPDF
+openai-whisper
